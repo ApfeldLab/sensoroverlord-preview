@@ -1,0 +1,21 @@
+body { background: #fff; }
+.navbar { margin-bottom: 0; }
+main.container-fluid { padding-top: 20px; }
+.so-tab[hidden], [hidden] { display: none !important; }
+.so-plot { width: 100%; min-height: 120px; }
+#phasePlot { height: 450px; }
+.so-square { height: 360px; }
+.so-downloads { margin: 4px 0 18px; }
+.so-downloads .btn { margin-left: 4px; }
+.so-custom { margin-top: 15px; }
+.so-params { max-width: 480px; }
+.so-params th { width: 45%; font-weight: normal; color: #555; }
+.so-params td { font-size: 1.15em; }
+.so-message { padding: 40px 10px; text-align: center; color: #777; }
+fieldset legend.control-label { font-size: inherit; border: 0; margin-bottom: 5px; font-weight: bold; }
+.so-form-error { margin-top: 10px; }
+.radio { margin-top: 0; }
+@media (max-width: 767px) {
+  #phasePlot { height: 360px; }
+  .jumbotron h1 { font-size: 36px; }
+}

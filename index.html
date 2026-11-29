@@ -1,28 +1,221 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shiny App</title>
-    <script
-      src="./shinylive/load-shinylive-sw.js"
-      type="module"
-    ></script>
-    <script type="module">
-      import { runExportedApp } from "./shinylive/shinylive.js";
-      runExportedApp({
-        id: "root",
-        appEngine: "r",
-        relPath: "",
-      });
-    </script>
-    <link rel="stylesheet" href="./shinylive/style-resets.css" />
-    <link rel="stylesheet" href="./shinylive/shinylive.css" />
-    
-  </head>
-  <body>
-    
-    <div style="height: 100vh; width: 100vw" id="root"></div>
-    
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SensorOverlord</title>
+  <meta name="description" content="Predicts the accuracy of measurements with two-state ratiometric biosensors (Stanley, Johnsen & Apfeld, Sci Rep 2020).">
+  <link rel="stylesheet" href="bootstrap.min.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <nav class="navbar navbar-default navbar-static-top">
+    <div class="container-fluid">
+      <div class="navbar-header">
+        <button type="button" class="navbar-toggle collapsed" id="nav-toggle" aria-label="Menu" aria-expanded="false">
+          <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>
+        </button>
+        <a class="navbar-brand" href="#home">S.O.</a>
+      </div>
+      <div class="collapse navbar-collapse" id="nav-links">
+        <ul class="nav navbar-nav">
+          <li><a href="#home" data-tab="home">Home</a></li>
+          <li><a href="#analysis" data-tab="analysis">Main Analysis</a></li>
+          <li><a href="#more" data-tab="more">More Information</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid">
+    <!-- Home ---------------------------------------------------------------->
+    <section id="tab-home" class="so-tab">
+      <div class="jumbotron">
+        <h1>Sensor Overlord</h1>
+        <p>Can your sensor make accurate biochemical measurements?</p>
+      </div>
+      <hr>
+      <div class="row">
+        <div class="col-md-6"><h2>Purpose</h2><div data-content="purpose"></div></div>
+        <div class="col-md-6"><h2>Instructions</h2><div data-content="instructions"></div></div>
+      </div>
+      <hr>
+      <h2>Ready? Get started here:</h2>
+      <a class="btn btn-default" href="#analysis">Analysis Page</a>
+    </section>
+
+    <!-- Main analysis -------------------------------------------------------->
+    <section id="tab-analysis" class="so-tab" hidden>
+      <div class="row">
+        <div class="col-md-4">
+          <form class="well" id="analysis-form" autocomplete="off" onsubmit="return false">
+            <h3 class="text-center">Sensor Parameters</h3>
+            <hr>
+            <h4>What sensor would you like to use?</h4>
+            <div class="form-group">
+              <label for="sensor">Select a sensor</label>
+              <select id="sensor" class="form-control"></select>
+            </div>
+            <p>We have loaded a few pre-analysed sensors to get you started.
+              Feel free to choose one of those from the dropdown box.</p>
+            <p>Once you're comfortable, select 'Custom', and then scroll to the
+              bottom of the page to input the characteristics of your sensor of choice.</p>
+            <hr>
+            <h4>What is your microscopy precision, and how accurate would you like to be?</h4>
+            <div class="row">
+              <div class="col-sm-6 form-group">
+                <label for="relErr">Relative Microscopy Imprecision</label>
+                <input id="relErr" class="form-control" type="number" min="0" step="0.001" value="0.028">
+              </div>
+              <div class="col-sm-6 form-group">
+                <label for="acc" id="acc-label">Maximum tolerable inaccuracy (mV)</label>
+                <input id="acc" class="form-control" type="text" value="1, 1.5, 2, 2.5, 3">
+              </div>
+            </div>
+            <p>You'll need to determine your microscopy imprecision empirically. For reference,
+              95% of our observed ratios deviate from their true value by no more than 2.8% (the default), but
+              that can vary from 1% to 4% depending on image analysis methods and experimental conditions.</p>
+            <p>Maximum tolerable inaccuracy is in mV for redox sensors, and in pH or
+              p[Ligand] units for pH and ligand-binding sensors. The defaults are the values used
+              in Figures 3 and 4 of the associated manuscript; enter your own as a
+              comma-separated list.</p>
+            <hr>
+            <h4>What wavelengths are you using to make your measurements?</h4>
+            <div class="row">
+              <div class="col-sm-6 form-group">
+                <label for="lambda1">First Wavelength</label>
+                <input id="lambda1" class="form-control" type="number" min="0" max="1000" step="1" value="410">
+              </div>
+              <div class="col-sm-6 form-group">
+                <label for="lambda2">Second Wavelength</label>
+                <input id="lambda2" class="form-control" type="number" min="0" max="1000" step="1" value="470">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6 form-group">
+                <label for="lambda1_size">Band Size (1st Wavelength)</label>
+                <input id="lambda1_size" class="form-control" type="number" min="1" max="100" step="1" value="20">
+              </div>
+              <div class="col-sm-6 form-group">
+                <label for="lambda2_size">Band Size (2nd Wavelength)</label>
+                <input id="lambda2_size" class="form-control" type="number" min="1" max="100" step="1" value="20">
+              </div>
+            </div>
+            <p>You may find that adjusting your wavelengths or narrowing your band
+              size may affect the ultimate accuracy of your measurements.</p>
+            <p class="text-muted small">Results update as you change these settings.</p>
+          </form>
+        </div>
+
+        <div class="col-md-8">
+          <div id="analysis-error" class="alert alert-danger" role="alert" hidden></div>
+          <p id="sensor-summary" class="text-center text-muted"></p>
+          <h3 class="text-center">Suitable Range</h3>
+          <div id="range" class="so-plot"></div>
+          <div class="text-right so-downloads">Download:
+            <button type="button" class="btn btn-default btn-sm" data-download="range" data-format="svg">SVG</button>
+            <button type="button" class="btn btn-default btn-sm" data-download="range" data-format="png">PNG</button>
+            <button type="button" class="btn btn-default btn-sm" data-download="range" data-format="jpeg">JPEG</button>
+          </div>
+          <h3 class="text-center">Predicted Inaccuracy Plot</h3>
+          <div id="phasePlot" class="so-plot"></div>
+          <div class="text-right so-downloads">Download:
+            <button type="button" class="btn btn-default btn-sm" data-download="phasePlot" data-format="svg">SVG</button>
+            <button type="button" class="btn btn-default btn-sm" data-download="phasePlot" data-format="png">PNG</button>
+            <button type="button" class="btn btn-default btn-sm" data-download="phasePlot" data-format="jpeg">JPEG</button>
+          </div>
+        </div>
+      </div>
+
+      <hr>
+      <h1 id="custom">Custom Sensor Input</h1>
+      <p>SensorOverlord needs Rmin, Rmax, delta, and midpoint values.
+        It can either determine some of those from an uploaded spectra file ('Upload Spectra' tab),
+        or you can provide those parameters ('Input Characteristics' tab).</p>
+      <ul class="nav nav-tabs" role="tablist">
+        <li class="active"><a href="#custom" data-subtab="upload">Upload Spectra</a></li>
+        <li><a href="#custom" data-subtab="params">Input Characteristics</a></li>
+      </ul>
+      <div class="row so-custom">
+        <div class="col-md-4">
+          <form class="well" id="custom-upload" data-subtab-panel="upload" autocomplete="off" onsubmit="return false">
+            <div class="form-group">
+              <label for="customSpectra">Upload spectra as .csv</label>
+              <input id="customSpectra" type="file" accept=".csv,.txt,text/csv">
+              <p class="help-block">Four columns, no header: wavelength and intensity of the
+                minimum state (reduced, protonated or ligand-bound), then wavelength and
+                intensity of the maximum state. The sensor is computed at the wavelengths
+                set above.</p>
+            </div>
+            <div class="form-group">
+              <label for="sensorName">Sensor Name</label>
+              <input id="sensorName" class="form-control" type="text" value="My Sensor">
+            </div>
+            <fieldset class="form-group">
+              <legend class="control-label">Sensor Type</legend>
+              <div data-type-radios="sensorType"></div>
+            </fieldset>
+            <div class="form-group">
+              <label for="midpoint">Midpoint Value (E0, pKa, pKd)</label>
+              <input id="midpoint" class="form-control" type="number" step="any" value="1">
+              <p class="help-block">Ignored for the 'Other' sensor type.</p>
+            </div>
+            <button type="button" class="btn btn-default" id="use-upload">Use This Sensor</button>
+            <p class="text-danger so-form-error" id="upload-error" hidden></p>
+          </form>
+          <form class="well" id="custom-params" data-subtab-panel="params" autocomplete="off" onsubmit="return false" hidden>
+            <div class="form-group">
+              <label for="sensorName2">Sensor Name</label>
+              <input id="sensorName2" class="form-control" type="text" value="My Sensor">
+            </div>
+            <fieldset class="form-group">
+              <legend class="control-label">Sensor Type</legend>
+              <div data-type-radios="sensorType2"></div>
+            </fieldset>
+            <div class="form-group">
+              <label for="Rmin">Rmin</label>
+              <input id="Rmin" class="form-control" type="number" min="0" step="0.01" value="1">
+            </div>
+            <div class="form-group">
+              <label for="Rmax">Rmax</label>
+              <input id="Rmax" class="form-control" type="number" min="0" step="0.01" value="5">
+            </div>
+            <div class="form-group">
+              <label for="delta">&delta;<sub>&lambda;2</sub></label>
+              <input id="delta" class="form-control" type="number" min="0" step="0.01" value="0.2">
+            </div>
+            <div class="form-group">
+              <label for="midpoint2">Midpoint Value (E0, pKa, pKd)</label>
+              <input id="midpoint2" class="form-control" type="number" step="any" value="1">
+              <p class="help-block">Ignored for the 'Other' sensor type.</p>
+            </div>
+            <button type="button" class="btn btn-default" id="use-custom-input">Use This Sensor</button>
+            <p class="text-danger so-form-error" id="params-error" hidden></p>
+          </form>
+        </div>
+        <div class="col-md-8">
+          <h4>Current sensor</h4>
+          <table class="table table-condensed so-params" id="sensor-table"></table>
+          <div class="row">
+            <div class="col-sm-6"><div id="plotFraction" class="so-plot so-square"></div></div>
+            <div class="col-sm-6"><div id="plotValue" class="so-plot so-square"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- More information --------------------------------------------------->
+    <section id="tab-more" class="so-tab" hidden>
+      <div data-content="moreInfo"></div>
+    </section>
+  </main>
+
+  <div data-content="footer"></div>
+
+  <script src="data/content.js"></script>
+  <script src="data/sensors.js"></script>
+  <script src="sensoroverlord.js"></script>
+  <script src="plotly-basic.min.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>
