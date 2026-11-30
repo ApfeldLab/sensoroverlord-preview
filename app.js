@@ -101,7 +101,9 @@
     if (tab === "analysis" && SENSOR_SELECT_READY) {
       update();
       document.querySelectorAll(".so-plot").forEach(function (el) {
-        if (el.data && !el.hidden) Plotly.Plots.resize(el);
+        if (el.data && !el.hidden) {
+          Plotly.Plots.resize(el).then(function () { if (el.id === "range") fitRedoxTicks(el); });
+        }
       });
     }
     if (hash === "custom") $("custom").scrollIntoView();
@@ -253,10 +255,13 @@
     for (var i = thresholds.length - 1; i >= 0; i--) {
       var r = byThreshold[thresholds[i]];
       var has = r && r.min !== null;
+      // A threshold that no range reaches gets a zero-width bar, so that it
+      // keeps its entry in the colour key (as in the R app)
       traces.push({
-        type: "bar", orientation: "h", name: labels[i], y: has ? [sensor.name] : [],
-        x: has ? [r.max - r.min] : [], base: has ? [r.min] : [], width: 0.55,
+        type: "bar", orientation: "h", name: labels[i], y: [sensor.name],
+        x: has ? [r.max - r.min] : [0], base: has ? [r.min] : [b.min], width: 0.55,
         marker: { color: colours[i] },
+        hoverinfo: has ? undefined : "skip",
         hovertemplate: has ? (labels[i] + ": " + round2(r.min) + " to " + round2(r.max) + "<extra></extra>") : undefined
       });
     }
@@ -289,7 +294,23 @@
       layout.margin.b = 64 + keyHeight;
       layout.height = 200 + keyHeight;
     }
-    Plotly.react(el, traces, layout, PLOT_CONFIG);
+    // Give the box the plot's height. Otherwise a resize while the tab is
+    // hidden (e.g. opening Main Analysis from Home) can leave the plot at
+    // height 100% of a box with no height, and the plot below covers it.
+    el.style.height = layout.height + "px";
+    el._soType = sensor.type;
+    Plotly.react(el, traces, layout, PLOT_CONFIG).then(function () { fitRedoxTicks(el); });
+  }
+
+  // Redox ticks every 20 mV need about 36 px each. Where the plot area is
+  // narrower than that (e.g. windows of 1280 px), Plotly would tilt the labels,
+  // so use 50 mV ticks instead, as in the narrow layout. Skipped while the plot
+  // is hidden (no width yet); run again after the tab is shown.
+  function fitRedoxTicks(el) {
+    var size = el._fullLayout && el._fullLayout._size;
+    if (el._soType !== "redox" || !size || el.clientWidth === 0) return;
+    var dtick = size.w < 540 ? 50 : SO.BOUNDS.redox.tick;
+    if (el.layout.xaxis.dtick !== dtick) Plotly.relayout(el, { "xaxis.dtick": dtick });
   }
 
   function drawInaccuracy(sensor, table) {
